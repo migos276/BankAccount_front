@@ -1,0 +1,11 @@
+.back:hover { color: var(--ink); }
+.balance { font-size: 40px; letter-spacing: -0.03em; margin: 2px 0 4px; }
+.icon {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-weight: 500;
+  background: #f3f3f2; color: var(--muted);
+}
+.icon.credit { background: #ecfdf3; color: var(--positive); }
+.right { text-align: right; }
+.link { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.link:hover { color: var(--ink); text-decoration-color: var(--ink); }

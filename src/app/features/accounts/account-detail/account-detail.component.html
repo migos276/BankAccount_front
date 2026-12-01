@@ -1,0 +1,80 @@
+<section class="page">
+  <a routerLink="/accounts" class="back muted small">← Comptes</a>
+
+  @if (notFound()) {
+    <div class="card empty" style="margin-top: 24px">{{ notFound() }}</div>
+  } @else if (account(); as a) {
+    <div class="page-head" style="margin-top: 16px">
+      <div>
+        <div class="eyebrow">{{ a.holder }} · <span class="mono">{{ a.number }}</span></div>
+        <h1 class="num balance">{{ a.balance | fcfa }}</h1>
+        <div class="muted small">Ouvert le {{ a.created_at | date: 'd MMMM y' }}</div>
+      </div>
+      <a class="btn btn-ghost" routerLink="/transfer" [queryParams]="{ from: a.id }">Transférer</a>
+    </div>
+
+    <form class="card card-pad" (ngSubmit)="submit()">
+      <div class="seg">
+        <button type="button" [class.on]="operation() === 'deposit'" (click)="setOperation('deposit')">Dépôt</button>
+        <button type="button" [class.on]="operation() === 'withdraw'" (click)="setOperation('withdraw')">Retrait</button>
+      </div>
+      <div class="row" style="margin-top: 16px">
+        <div class="field">
+          <label for="amount">Montant (FCFA)</label>
+          <input id="amount" name="amount" type="number" step="any" placeholder="0" [(ngModel)]="amount" />
+        </div>
+        <button class="btn" type="submit" [disabled]="busy()">
+          {{ operation() === 'deposit' ? 'Déposer' : 'Retirer' }}
+        </button>
+      </div>
+      @if (formError()) {
+        <div class="form-error">{{ formError() }}</div>
+      }
+    </form>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Historique</h2>
+        <div class="seg">
+          <button type="button" [class.on]="order() === 'desc'" (click)="order.set('desc')">Récent</button>
+          <button type="button" [class.on]="order() === 'asc'" (click)="order.set('asc')">Ancien</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <ul class="list">
+          @for (t of history(); track t.id) {
+            <li>
+              <span class="icon" [class.credit]="isCredit(t)">{{ isCredit(t) ? '+' : '−' }}</span>
+              <span class="grow">
+                <div>
+                  {{ t.kind_label }}
+                  @if (t.counterparty) {
+                    <span class="muted">
+                      {{ t.kind === 'TRANSFER_OUT' ? 'vers' : 'de' }}
+                      <a [routerLink]="['/accounts', t.counterparty.id]" class="link">{{ t.counterparty.holder }}</a>
+                    </span>
+                  }
+                </div>
+                <div class="muted small">
+                  {{ t.created_at | date: 'd MMM y, HH:mm:ss' }}
+                  @if (t.reference) { · <span class="mono">{{ t.reference }}</span> }
+                </div>
+              </span>
+              <span class="right">
+                <div class="num" [class.pos]="isCredit(t) && t.kind !== 'OPENING'">
+                  {{ isCredit(t) ? '+' : '−' }}{{ t.amount | fcfa }}
+                </div>
+                <div class="num muted small hide-sm">Solde {{ t.balance_after | fcfa }}</div>
+              </span>
+            </li>
+          } @empty {
+            <li class="empty" style="display: block">Aucune opération.</li>
+          }
+        </ul>
+      </div>
+    </div>
+  } @else {
+    <div class="empty">Chargement…</div>
+  }
+</section>

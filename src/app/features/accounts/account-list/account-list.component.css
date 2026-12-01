@@ -1,0 +1,5 @@
+.create { margin-bottom: 8px; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: #f0f0ef; color: var(--muted);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;
+}

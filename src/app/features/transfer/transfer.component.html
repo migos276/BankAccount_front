@@ -1,0 +1,68 @@
+<section class="page narrow">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Opération</div>
+      <h1>Transfert</h1>
+    </div>
+  </div>
+
+  <form class="card card-pad" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="src">Depuis</label>
+      <select id="src" name="src" [ngModel]="source()" (ngModelChange)="source.set($event)">
+        <option [ngValue]="null" disabled>Choisir un compte</option>
+        @for (a of accounts(); track a.id) {
+          <option [ngValue]="a.id">{{ a.holder }} · {{ a.number }} — {{ a.balance | fcfa }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="swap-row">
+      <button type="button" class="swap" (click)="swap()" title="Inverser" aria-label="Inverser">⇅</button>
+    </div>
+
+    <div class="field">
+      <label for="dst">Vers</label>
+      <select id="dst" name="dst" [ngModel]="destination()" (ngModelChange)="destination.set($event)">
+        <option [ngValue]="null" disabled>Choisir un compte</option>
+        @for (a of accounts(); track a.id) {
+          <option [ngValue]="a.id">{{ a.holder }} · {{ a.number }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field" style="margin-top: 16px">
+      <label for="amount">Montant (FCFA)</label>
+      <input id="amount" name="amount" type="number" step="any" placeholder="0" [(ngModel)]="amount" />
+      @if (sourceAccount(); as s) {
+        <span class="muted small">Disponible : {{ s.balance | fcfa }}</span>
+      }
+    </div>
+
+    <button class="btn full" type="submit" [disabled]="busy() || source() === null || destination() === null">
+      Transférer
+    </button>
+
+    @if (formError()) {
+      <div class="form-error">{{ formError() }}</div>
+    }
+  </form>
+
+  @if (result(); as r) {
+    <div class="card card-pad receipt">
+      <div class="eyebrow">Transfert effectué · <span class="mono">{{ r.reference }}</span></div>
+      <div class="num amount">{{ r.amount | fcfa }}</div>
+      <div class="legs">
+        <a [routerLink]="['/accounts', r.source.id]">
+          <div class="muted small">{{ r.source.holder }}</div>
+          <div class="num">{{ r.source.balance | fcfa }}</div>
+        </a>
+        <span class="muted">→</span>
+        <a [routerLink]="['/accounts', r.destination.id]">
+          <div class="muted small">{{ r.destination.holder }}</div>
+          <div class="num">{{ r.destination.balance | fcfa }}</div>
+        </a>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,66 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Total des avoirs</div>
+      <h1 class="num">{{ total() | fcfa }}</h1>
+      <div class="muted small">{{ accounts().length }} compte{{ accounts().length > 1 ? 's' : '' }}</div>
+    </div>
+    <button class="btn" [class.btn-ghost]="showForm()" (click)="toggleForm()">
+      {{ showForm() ? 'Annuler' : 'Nouveau compte' }}
+    </button>
+  </div>
+
+  @if (showForm()) {
+    <form class="card card-pad create" (ngSubmit)="create()">
+      <h2>Ouvrir un compte</h2>
+      <div class="row" style="margin-top: 16px">
+        <div class="field">
+          <label for="holder">Titulaire</label>
+          <input id="holder" name="holder" [(ngModel)]="holder" placeholder="Nom complet" autocomplete="off" autofocus />
+        </div>
+        <div class="field">
+          <label for="initial">Solde initial (FCFA)</label>
+          <input id="initial" name="initial" type="number" min="0" step="any" [(ngModel)]="initialBalance" />
+        </div>
+        <button class="btn" type="submit" [disabled]="saving()">Créer</button>
+      </div>
+      @if (formError()) {
+        <div class="form-error">{{ formError() }}</div>
+      }
+    </form>
+  }
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Comptes</h2>
+    </div>
+
+    <div class="card">
+      @if (loading()) {
+        <div class="empty">Chargement…</div>
+      } @else if (loadError()) {
+        <div class="empty">
+          <div>{{ loadError() }}</div>
+          <button class="btn btn-ghost" style="margin-top: 12px" (click)="load()">Réessayer</button>
+        </div>
+      } @else {
+        <ul class="list">
+          @for (a of accounts(); track a.id) {
+            <li>
+              <a class="item" [routerLink]="['/accounts', a.id]">
+                <span class="avatar">{{ initials(a.holder) }}</span>
+                <span class="grow">
+                  <div>{{ a.holder }}</div>
+                  <div class="mono muted">{{ a.number }}</div>
+                </span>
+                <span class="num">{{ a.balance | fcfa }}</span>
+              </a>
+            </li>
+          } @empty {
+            <li class="empty" style="display: block">Aucun compte pour l’instant.</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+</section>
